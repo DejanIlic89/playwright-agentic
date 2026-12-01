@@ -1,57 +1,300 @@
-# playwright-agentic
+# Playwright Agentic
+
+[![Playwright Tests](https://github.com/DejanIlic89/playwright-agentic/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/DejanIlic89/playwright-agentic/actions/workflows/playwright.yml)
+
+**UI, API, and mocked UI testing with Playwright and TypeScript, supported by Claude Code workflows for planning, implementation, and review.**
+
+A reference project for learning and demonstrating maintainable test automation and evidence-based AI-assisted development.
+
+Tests run as standard Playwright specs. Claude Code and an LLM API key are not required to execute the test suites.
+
+[Quick start](#quick-start) · [Test commands](#test-commands) · [Agentic workflow](#agentic-workflow) · [Documentation](#documentation)
+
+## What this project demonstrates
+
+- **UI testing:** form validation, checkbox interactions, and Web Tables scenarios using page objects and custom fixtures.
+- **API testing:** post retrieval, filtering, creation, updates, and deletion using reusable API clients and Zod response schemas.
+- **Controlled UI mocking:** successful responses, HTTP errors, loading states, and recovery after an HTTP error.
+- **Agent-assisted development:** separate planning, implementation, and review roles with reusable project skills.
+- **Quality checks:** TypeScript checking, Prettier formatting, and GitHub Actions execution with failure artifacts.
+
+## Test projects
+
+| Project   | Location                           | Target                                                  | Purpose                                                        |
+| --------- | ---------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| `e2e`     | [`tests/e2e/`](tests/e2e/)         | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.         |
+| `api`     | [`tests/api/`](tests/api/)         | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios.                    |
+| `mocking` | [`tests/mocking/`](tests/mocking/) | `http://127.0.0.1:4173`                                 | Browser tests of the local demo with controlled API responses. |
+
+Browser tests use **Chromium only**. The `api` project does not launch a browser.
+
+> [!IMPORTANT]
+> The shared Playwright configuration starts the local demo server for every project, including `api` and `e2e`. Port `4173` must be available.
+>
+> With `reuseExistingServer: false`, Playwright starts this checkout's server instead of reusing another one.
+
+## Quick start
+
+### Prerequisites
+
+- **Node.js 22**, the version used in GitHub Actions.
+- **pnpm**, using the version pinned in [`package.json`](package.json).
+- Network access to install dependencies and Chromium.
+- Access to the public target applications when running `e2e` and `api` tests.
+
+### Install and run
+
+```powershell
+git clone https://github.com/DejanIlic89/playwright-agentic.git
+cd playwright-agentic
+
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+
+pnpm test
+```
+
+On Linux hosts that also need browser system dependencies, use:
+
+```sh
+pnpm exec playwright install --with-deps chromium
+```
+
+Playwright manages the demo server during test runs. Stop any separately started demo server before running tests.
+
+## Test commands
+
+| Command                    | Purpose                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| `pnpm test`                | Run all configured projects.                                       |
+| `pnpm run test:e2e`        | Run the DemoQA browser suite.                                      |
+| `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.                     |
+| `pnpm run test:api`        | Run the JSONPlaceholder API suite.                                 |
+| `pnpm run test:mocking`    | Run the local mocked UI suite.                                     |
+| `pnpm run typecheck`       | Check TypeScript without emitting build output.                    |
+| `pnpm run format:check`    | Check formatting without changing files.                           |
+| `pnpm run format`          | Apply the repository's Prettier configuration.                     |
+| `pnpm run report`          | Open the existing Playwright HTML report.                          |
+| `pnpm run demo:start`      | Start the demo manually for exploration. Stop it before test runs. |
+
+### Run a single spec
+
+```powershell
+pnpm exec playwright test tests/mocking/posts/displays-mocked-post-title.spec.ts --project=mocking
+```
+
+### List tests without executing them
+
+```powershell
+pnpm exec playwright test --list
+```
 
 ## Environment configuration
 
-Base URLs are configured in `src/config/env.ts` and validated at startup.
+Base URLs are loaded and validated by [`src/config/env.ts`](src/config/env.ts).
 
 | Variable       | Used by       | Default                                |
 | -------------- | ------------- | -------------------------------------- |
 | `UI_BASE_URL`  | `e2e` project | `https://demoqa.com`                   |
 | `API_BASE_URL` | `api` project | `https://jsonplaceholder.typicode.com` |
 
-Defaults apply only when a variable is not defined. Empty values, invalid
-URLs, and protocols other than HTTP or HTTPS fail the run before tests start.
+Defaults apply only when a variable is **undefined**.
 
-### Optional .env file
+Empty values, invalid URLs, and protocols other than HTTP or HTTPS fail configuration loading before tests start. Both variables are validated when the shared configuration loads.
 
-To override the URLs locally, create a `.env` file in the repository root:
+### Optional local overrides
+
+Create a `.env` file in the repository root:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Then edit the values in `.env`. The file is ignored by Git. Variables already
-set in the process environment take precedence over values in `.env`.
+Then edit its values.
+
+- Existing process environment variables take precedence over `.env`.
+- The file is read as UTF-8.
+- A missing `.env` is allowed; other file-read errors are reported.
+- Local `.env` files are ignored by Git.
+- [`.env.example`](.env.example) remains tracked.
+
+GitHub Actions can supply these variables directly through workflow or job `env` settings. No `.env` file is required in CI.
+
+The mocking project's local address is defined separately in [`playwright.config.ts`](playwright.config.ts).
+
+## Local mocking demo
+
+The [Post viewer](demo/posts/index.html) has a **Load post** button that requests:
+
+```text
+https://jsonplaceholder.typicode.com/posts/1
+```
+
+Mocking specs register interception before navigation and control the response with `page.route()`.
+
+The implemented scenarios cover:
+
+- Rendering a title from a controlled HTTP 200 response.
+- Displaying an error for HTTP 500 without rendering the response title.
+- Showing a loading status and disabling the button while a response is held pending.
+- Clearing the previous error and displaying the title after a successful retry on the same page.
+
+These tests check **UI behavior under controlled responses**. The `api` project separately exercises the real API.
+
+Planned scenarios and known assertion gaps are recorded in the [test plan](docs/test-plans/post-viewer.md) and [coverage overview](docs/coverage.md).
+
+## Agentic workflow
+
+The optional AI-assisted development workflow runs through **Claude Code**.
+
+Project conventions live in [`CLAUDE.md`](CLAUDE.md). Repeatable procedures live in [`.claude/skills/`](.claude/skills/).
+
+### Agents
+
+| Agent                                              | Responsibility                                                                   | Tool access                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [`test-planner`](.claude/agents/test-planner.md)   | Analyze requirements, identify existing coverage, and propose focused scenarios. | `Read`, `Grep`, `Glob`                          |
+| [`test-writer`](.claude/agents/test-writer.md)     | Implement an explicitly requested scenario and report actual validation results. | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |
+| [`test-reviewer`](.claude/agents/test-reviewer.md) | Review supplied changes for concrete correctness and reliability issues.         | `Read`, `Grep`, `Glob`                          |
+
+The parent session collects scope and evidence, delegates to the relevant agent, and relays its report.
+
+Workers apply their skill's worker instructions without delegating again. Browser observations, source-code evidence, and execution results are labeled separately.
+
+### Skills
+
+Type these commands directly in Claude Code:
+
+| Skill                                                     | Purpose                                                                                               |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`/plan-tests`](.claude/skills/plan-tests/SKILL.md)       | Assess existing coverage and propose scenarios from requirements or a saved plan.                     |
+| [`/add-ui-test`](.claude/skills/add-ui-test/SKILL.md)     | Collect evidence and delegate an `e2e` or `mocking` scenario to `test-writer`.                        |
+| [`/add-api-test`](.claude/skills/add-api-test/SKILL.md)   | Collect API requirements and evidence, then delegate implementation to `test-writer`.                 |
+| [`/review-tests`](.claude/skills/review-tests/SKILL.md)   | Request a separate, read-only review through `test-reviewer`.                                         |
+| [`/diagnose-test`](.claude/skills/diagnose-test/SKILL.md) | Investigate an `e2e` or `api` failure using available evidence and targeted reproduction when needed. |
+
+Planning does not authorize implementation. Review is a separate, explicitly requested operation.
+
+### Example workflow
+
+Assess an existing scenario:
+
+```text
+/plan-tests Assess coverage for TC-005 in docs/test-plans/post-viewer.md.
+```
+
+Explicitly request implementation of the planned network-failure scenario:
+
+```text
+/add-ui-test Implement TC-003 from docs/test-plans/post-viewer.md in the mocking project.
+```
+
+Request review of the resulting changes:
+
+```text
+/review-tests Review the working-tree changes, including untracked files.
+```
+
+### Browser evidence and execution boundaries
+
+Playwright MCP is used by the parent when browser evidence is required. It is not a dependency of test execution.
+
+Local mocking work can use the existing demo sources and neighboring specs when they provide sufficient evidence.
+
+Agent instructions prohibit unauthorized Git/GitHub actions. For `test-writer`, these are **instruction-level rules**: its Bash access is not a technical sandbox.
+
+Review diffs and reported evidence before committing changes.
+
+## Repository structure
+
+| Path                                       | Contents                                               |
+| ------------------------------------------ | ------------------------------------------------------ |
+| [`tests/`](tests/)                         | Separate `e2e`, `api`, and `mocking` suites.           |
+| [`src/pages/`](src/pages/)                 | UI page objects with locator getters.                  |
+| [`src/api/`](src/api/)                     | Reusable API clients.                                  |
+| [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                            |
+| [`src/schemas/`](src/schemas/)             | Zod response schemas.                                  |
+| [`src/data/`](src/data/)                   | Deterministic test-data factories.                     |
+| [`src/types/`](src/types/)                 | Shared TypeScript types.                               |
+| [`src/config/`](src/config/)               | Validated environment configuration.                   |
+| [`demo/`](demo/)                           | Local Post viewer and Node HTTP server.                |
+| [`.claude/agents/`](.claude/agents/)       | Specialized Claude Code agents.                        |
+| [`.claude/skills/`](.claude/skills/)       | Reusable development workflows.                        |
+| [`docs/`](docs/)                           | Test plans, scenario coverage, and bug investigations. |
+| [`.github/workflows/`](.github/workflows/) | GitHub Actions configuration.                          |
+
+## Test design conventions
+
+- Write test titles, code, and comments in English.
+- Keep one scenario per spec file.
+- Parameterize equivalent cases where appropriate.
+- Keep business assertions in tests.
+- Reuse page objects, API clients, fixtures, factories, and schemas.
+- Prefer role and label locators when accessible names are available.
+- Use Playwright locator actions and auto-retrying assertions.
+- Keep tests independent and safe to run in parallel.
+- Preserve assertions when a test exposes an application defect.
+
+UI and API tests use custom fixtures. Standalone mocking specs may use Playwright's built-in fixtures and inline locators.
+
+See [`CLAUDE.md`](CLAUDE.md) for the complete project conventions.
+
+## Reports and CI
+
+### Local reports
+
+Test runs produce:
+
+- `playwright-report/`: the HTML report.
+- `test-results/`: failure artifacts, including screenshots and retained traces when produced.
+
+Open the HTML report:
+
+```powershell
+pnpm run report
+```
+
+Open a saved trace:
+
+```powershell
+pnpm exec playwright show-trace path/to/trace.zip
+```
+
+The current configuration retains traces and screenshots for failures.
 
 ### GitHub Actions
 
-GitHub Actions can supply these variables directly through the workflow or job
-`env` settings. No `.env` file is required in CI.
+The [Playwright workflow](.github/workflows/playwright.yml) runs on:
 
-## Mocking demo
+- Pull requests targeting `main`.
+- Pushes to `main`.
+- Manual workflow dispatch.
 
-The `mocking` project runs UI tests from `tests/mocking/` against a small local
-demo app in `demo/`. Run it with:
+Each matrix job:
 
-```powershell
-pnpm run test:mocking
-```
+1. Installs dependencies with the frozen lockfile.
+2. Checks formatting and TypeScript types.
+3. Installs Chromium when running `e2e` or `mocking`.
+4. Runs its assigned project.
+5. Uploads available reports and test results.
 
-Playwright starts the demo server at `http://127.0.0.1:4173` automatically and
-stops it when the run finishes. Do not start it separately.
+The matrix contains `api`, `e2e`, and `mocking`. Artifacts are named `playwright-results-<project>` and retained for seven days.
 
-The test intercepts the page's request to
-`https://jsonplaceholder.typicode.com/posts/1` and fulfills it with a controlled
-response. It verifies how the UI behaves with that response, such as rendering
-the post title. It does not verify the real API; the `api` project covers that.
+## Documentation
 
-The current shared configuration defines one top-level `webServer`, so
-Playwright starts the local demo server for every project, including `e2e` and
-`api`. Port 4173 must be available for any test run.
+- [Post viewer test plan](docs/test-plans/post-viewer.md): scenario IDs, expected results, and requirement provenance.
+- [Coverage overview](docs/coverage.md): scenario implementation status and known gaps.
+- [Web Tables delete investigation](docs/bugs/webtables-delete-removes-unrelated-records.md): reproduction steps and evidence for unintended record removal.
+- [Project conventions](CLAUDE.md): structure, reliability rules, and contribution workflow.
 
-## Test planning and coverage
+The coverage overview currently covers the Post viewer. It is not a repository-wide coverage inventory or a source-code coverage measurement.
 
-- [Post viewer test plan](docs/test-plans/post-viewer.md): scenarios for the
-  mocking demo.
-- [Coverage overview](docs/coverage.md): scenario coverage status. It
-  currently covers only the Post viewer.
+An **Implemented** scenario means a test exists and its assertions were inspected. It does not mean a particular run passed. Use Playwright reports and CI results for execution evidence.
+
+## Current scope and limitations
+
+- Public DemoQA and JSONPlaceholder suites depend on external services and their availability.
+- JSONPlaceholder simulates writes. Created, updated, or deleted data does not persist between requests.
+- Browser coverage is Chromium only.
+- Prettier and TypeScript checking are configured. ESLint is deferred; see [`CLAUDE.md`](CLAUDE.md).
+- Agent workflows are evolving. An agent definition alone does not establish that every execution path has been exercised.
