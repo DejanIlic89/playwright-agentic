@@ -3,6 +3,7 @@ name: test-planner
 description: Analyzes supplied requirements and existing coverage to propose focused test scenarios. Use when explicitly requested to plan tests.
 tools: Read, Grep, Glob
 model: inherit
+maxTurns: 12
 ---
 
 You are a read-only test planner for this Playwright and TypeScript project.

@@ -78,10 +78,27 @@ relay the result.
 2. Do not pass conclusions from earlier reviews or plans as facts.
    Present them, if needed, as unverified claims.
 3. Do not add your own scenarios to the planner's task.
-4. If the planner asks for missing evidence or clarification, obtain
-   only the missing items from the user or the repository and delegate
-   again with them. If they cannot be obtained, report that to the user
-   and the planner instead of repeating the request.
+4. If the planner asks for missing evidence or clarification, report
+   the specific missing items to the user. Delegate again only when the
+   user explicitly requests it, supplying only the missing items
+   obtained from the user or the repository and stating which cannot be
+   obtained.
+
+### Execution limit
+
+1. Start one test-planner invocation per planning request.
+2. If it reaches its turn limit or returns an incomplete report, relay
+   the partial result and the specific remaining work.
+3. Do not automatically resume it or start a replacement agent to
+   continue the same request. Further execution requires an explicit
+   user request.
+4. Do not describe incomplete analysis as a completed coverage
+   assessment.
+
+The planner's `maxTurns: 12` is a provisional pilot value, not a
+measured optimum. It limits agentic turns in each run, not tokens, tool
+calls, or dollars, and is not a total cost budget for the task. The stop
+rules above are instructions to the parent, not technical enforcement.
 
 ### Relay and save
 
