@@ -36,6 +36,9 @@ the GitHub API (`actions: read`):
 - If no job is listed for a shard, the report is incomplete. Jobs are matched by
   name, so `shardJobName` in `report-lib.ts` must match the workflow.
 
+Re-run behavior on GitHub and the remaining limitations are recorded in
+[`docs/ci-recovery-verification.md`](../../docs/ci-recovery-verification.md).
+
 ## Running locally
 
 ```powershell
