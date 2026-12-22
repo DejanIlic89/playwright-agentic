@@ -17,7 +17,8 @@ Use pnpm for package management.
   API responses, run by the mocking project.
 - tests/framework/: tests of the framework itself, run by the framework
   project without a browser or external application.
-- demo/: local demo app. Tests get their own server on a free port from
+- demo/: local demo app (Post viewer and Books app with a REST API;
+  contract in demo/README.md). Tests get their own server on a free port from
   the demoServer fixture; pnpm run demo:start serves port 4173 for manual
   use. The framework starts it as a process and does not import it.
 - src/core/config/: validated environment configuration (env.ts, base

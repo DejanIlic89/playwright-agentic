@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Books</title>
+  </head>
+  <body>
+    <main>
+      <h1>Books</h1>
+
+      <form id="book-form" aria-labelledby="form-title">
+        <h2 id="form-title">Add a book</h2>
+        <label for="title">Title</label>
+        <input id="title" name="title" required maxlength="200" />
+        <label for="author">Author</label>
+        <input id="author" name="author" required maxlength="200" />
+        <label for="price">Price</label>
+        <input
+          id="price"
+          name="price"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        />
+        <button type="submit" id="save">Add book</button>
+        <button type="button" id="cancel" hidden>Cancel edit</button>
+      </form>
+
+      <p id="status" role="status"></p>
+      <p id="error" role="alert"></p>
+
+      <table aria-label="Books">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </main>
+
+    <script>
+      // Relative to this page (books/), so it works under a path prefix.
+      const API_URL = '../api/books';
+
+      const form = document.getElementById('book-form');
+      const formTitle = document.getElementById('form-title');
+      const saveButton = document.getElementById('save');
+      const cancelButton = document.getElementById('cancel');
+      const rows = document.getElementById('rows');
+      const status = document.getElementById('status');
+      const error = document.getElementById('error');
+
+      let editingId = null;
+      let latestLoad = 0;
+
+      async function request(url, options) {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.error ?? `HTTP ${response.status}`);
+        }
+        return response.status === 204 ? null : response.json();
+      }
+
+      // Runs an action and reports its outcome in the status or alert region.
+      async function perform(action, successMessage) {
+        status.textContent = '';
+        error.textContent = '';
+        try {
+          await action();
+          await loadBooks();
+          status.textContent = successMessage;
+        } catch (exception) {
+          error.textContent = exception.message;
+        }
+      }
+
+      function actionButton(label, name, onClick) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.setAttribute('aria-label', `${label} ${name}`);
+        button.addEventListener('click', onClick);
+        return button;
+      }
+
+      function renderRow(book) {
+        const row = document.createElement('tr');
+        for (const value of [book.title, book.author, book.price.toFixed(2)]) {
+          row.insertCell().textContent = value;
+        }
+        row.insertCell().append(
+          actionButton('Edit', book.title, () => startEdit(book)),
+          actionButton('Delete', book.title, () =>
+            perform(async () => {
+              await request(`${API_URL}/${book.id}`, { method: 'DELETE' });
+              if (editingId === book.id) resetForm();
+            }, 'Book deleted.'),
+          ),
+        );
+        return row;
+      }
+
+      async function loadBooks() {
+        const load = ++latestLoad;
+        const books = await request(API_URL);
+        // A slower, older response must not overwrite a newer one.
+        if (load === latestLoad) rows.replaceChildren(...books.map(renderRow));
+      }
+
+      function setMode(title, buttonText) {
+        formTitle.textContent = title;
+        saveButton.textContent = buttonText;
+        cancelButton.hidden = editingId === null;
+      }
+
+      function startEdit(book) {
+        editingId = book.id;
+        form.elements.title.value = book.title;
+        form.elements.author.value = book.author;
+        form.elements.price.value = book.price;
+        setMode('Edit book', 'Save changes');
+      }
+
+      function resetForm() {
+        editingId = null;
+        form.reset();
+        setMode('Add a book', 'Add book');
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const id = editingId;
+        const book = {
+          title: form.elements.title.value,
+          author: form.elements.author.value,
+          price: Number(form.elements.price.value),
+        };
+
+        saveButton.disabled = true;
+        await perform(
+          async () => {
+            await request(id === null ? API_URL : `${API_URL}/${id}`, {
+              method: id === null ? 'POST' : 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(book),
+            });
+            resetForm();
+          },
+          id === null ? 'Book added.' : 'Book updated.',
+        );
+        saveButton.disabled = false;
+      });
+
+      cancelButton.addEventListener('click', resetForm);
+
+      loadBooks().catch((exception) => {
+        error.textContent = exception.message;
+      });
+    </script>
+  </body>
+</html>

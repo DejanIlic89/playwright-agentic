@@ -1,31 +1,54 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { handleBooksApi } from './books/api.mjs';
 
 const HOST = '127.0.0.1';
 // PORT=0 lets the operating system choose a free port.
 const PORT = Number(process.env.PORT ?? 4173);
-const PAGE_URL = new URL('./posts/index.html', import.meta.url);
+const PAGES = new Map([
+  ['/', new URL('./posts/index.html', import.meta.url)],
+  ['/books/', new URL('./books/index.html', import.meta.url)],
+]);
 
-const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url ?? '/', `http://${HOST}`);
+function sendText(response, status, text, headers = {}) {
+  response.writeHead(status, {
+    'Content-Type': 'text/plain; charset=utf-8',
+    ...headers,
+  });
+  response.end(text);
+}
 
-  if (
-    pathname !== '/' ||
-    (request.method !== 'GET' && request.method !== 'HEAD')
-  ) {
-    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('Not found');
+async function handle(request, response) {
+  // The path is appended to the origin, so that a path such as // cannot be
+  // read as a host name.
+  const { pathname } = new URL(`http://${HOST}${request.url}`);
+
+  if (await handleBooksApi(request, response, pathname)) return;
+
+  const isRead = request.method === 'GET' || request.method === 'HEAD';
+  if (isRead && pathname === '/books') {
+    // The page uses relative URLs, which need the trailing slash.
+    sendText(response, 308, 'Moved', { Location: 'books/' });
     return;
   }
 
-  try {
-    const html = await readFile(PAGE_URL);
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    response.end(request.method === 'HEAD' ? undefined : html);
-  } catch {
-    response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('Internal server error');
+  const page = isRead ? PAGES.get(pathname) : undefined;
+  if (!page) {
+    sendText(response, 404, 'Not found');
+    return;
   }
+
+  const html = await readFile(page);
+  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  response.end(request.method === 'HEAD' ? undefined : html);
+}
+
+const server = createServer((request, response) => {
+  handle(request, response).catch((error) => {
+    console.error(error);
+    if (response.headersSent) response.destroy();
+    else sendText(response, 500, 'Internal server error');
+  });
 });
 
 // Printed only once the server accepts connections, so it signals readiness.
