@@ -20,8 +20,10 @@ $ARGUMENTS
 4. If the test or project cannot be determined from the input, ask
    instead of guessing.
 5. Read the failing spec and the relevant fixtures, page objects,
-   API clients, schemas, and playwright.config.ts. For mocking tests,
-   also read the demo sources in `demo/`.
+   API clients, workflows, schemas, and playwright.config.ts. For mocking
+   and Books tests, also read the demo sources in `demo/`. Books tests may
+   attach `cleanup-failures`, and may run against an external app
+   (`BOOKS_UI_BASE_URL`, `BOOKS_API_BASE_URL`).
 
 ## Existing evidence
 

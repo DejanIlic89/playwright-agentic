@@ -20,12 +20,12 @@ Tests run as standard Playwright specs. Claude Code and an LLM API key are not r
 
 ## Test projects
 
-| Project     | Location                               | Target                                                  | Purpose                                                        |
-| ----------- | -------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
-| `e2e`       | [`tests/e2e/`](tests/e2e/)             | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.         |
-| `api`       | [`tests/api/`](tests/api/)             | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios.                    |
-| `mocking`   | [`tests/mocking/`](tests/mocking/)     | Local demo app                                          | Browser tests of the local demo with controlled API responses. |
-| `framework` | [`tests/framework/`](tests/framework/) | Local processes                                         | Tests of the framework itself, such as base URL handling.      |
+| Project     | Location                               | Target                                                  | Purpose                                                                             |
+| ----------- | -------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `e2e`       | [`tests/e2e/`](tests/e2e/)             | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.                              |
+| `api`       | [`tests/api/`](tests/api/)             | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios. The Books tests use the local demo app. |
+| `mocking`   | [`tests/mocking/`](tests/mocking/)     | Local demo app                                          | Browser tests of the local demo with controlled API responses.                      |
+| `framework` | [`tests/framework/`](tests/framework/) | Local processes                                         | Tests of the framework itself, such as base URL handling.                           |
 
 Browser tests use **Chromium only**. The `api` and `framework` projects do not launch a browser.
 
@@ -62,7 +62,7 @@ On Linux hosts that also need browser system dependencies, use:
 pnpm exec playwright install --with-deps chromium
 ```
 
-Tests start and stop their own demo servers.
+Tests start and stop their own demo servers. The `api` project starts one only for the Books tests.
 
 ## Test commands
 
@@ -71,7 +71,7 @@ Tests start and stop their own demo servers.
 | `pnpm test`                | Run all configured projects.                        |
 | `pnpm run test:e2e`        | Run the DemoQA browser suite.                       |
 | `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.      |
-| `pnpm run test:api`        | Run the JSONPlaceholder API suite.                  |
+| `pnpm run test:api`        | Run the JSONPlaceholder and Books API tests.        |
 | `pnpm run test:mocking`    | Run the local mocked UI suite.                      |
 | `pnpm run test:framework`  | Run the framework's own tests.                      |
 | `pnpm run typecheck`       | Check TypeScript without emitting build output.     |
@@ -96,10 +96,12 @@ pnpm exec playwright test --list
 
 Base URLs are loaded and validated by [`src/core/config/env.ts`](src/core/config/env.ts).
 
-| Variable       | Used by       | Default                                |
-| -------------- | ------------- | -------------------------------------- |
-| `UI_BASE_URL`  | `e2e` project | `https://demoqa.com`                   |
-| `API_BASE_URL` | `api` project | `https://jsonplaceholder.typicode.com` |
+| Variable             | Used by       | Default                                |
+| -------------------- | ------------- | -------------------------------------- |
+| `UI_BASE_URL`        | `e2e` project | `https://demoqa.com`                   |
+| `API_BASE_URL`       | `api` project | `https://jsonplaceholder.typicode.com` |
+| `BOOKS_UI_BASE_URL`  | Books app UI  | Not set: managed demo app              |
+| `BOOKS_API_BASE_URL` | Books app API | Not set: managed demo app              |
 
 Defaults apply only when a variable is **undefined**.
 
@@ -150,7 +152,18 @@ Planned scenarios and known assertion gaps are recorded in the [test plan](docs/
 
 ## Books demo app
 
-The same server also provides a [Books page](demo/books/index.html) at `/books/` with a REST API under `/api/books`. It keeps data in memory and has its own [API contract](demo/README.md). No tests use it yet.
+The same server also provides a [Books page](demo/books/index.html) at `/books/` with a REST API under `/api/books`. It keeps data in memory and has its own [API contract](demo/README.md). Its API tests are in [`tests/api/books/`](tests/api/books/) and run as part of the `api` project.
+
+By default each worker that needs the Books app starts its own demo server. To test an app that is already running and implements the [same contract](demo/README.md), set both variables. Setting only one is an error.
+
+```env
+BOOKS_UI_BASE_URL=http://127.0.0.1:4173
+BOOKS_API_BASE_URL=http://127.0.0.1:4173/api
+```
+
+The API paths are resolved against `BOOKS_API_BASE_URL` (`books`, `books/{id}`). An external store is shared by all workers and runs, so tests use unique titles, assert no total counts, and delete only the books they created. Every test that creates a book registers it for cleanup, which deletes it and confirms that it is gone. A cleanup failure fails the test.
+
+**Limitation in external mode:** cleanup runs inside the test worker. If the worker or run is terminated by force (killed process, crash, cancelled or timed-out CI job), cleanup does not run and the books created so far stay in the external app. A create request whose response never arrives cannot be cleaned up either. There is no sweeper for leftover books; remove them manually. With the managed demo app the data is lost together with its server.
 
 ## Agentic workflow
 

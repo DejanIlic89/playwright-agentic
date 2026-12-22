@@ -9,7 +9,7 @@ coverage percentages are reported here.
 
 This overview currently covers only the Post viewer feature. Other framework
 areas (the `e2e` UI tests against demoqa.com and the `api` tests against
-JSONPlaceholder) have not been inventoried yet and are not listed here.
+JSONPlaceholder and the Books demo app) have not been inventoried yet and are not listed here.
 
 Scenario details live in the test plans. This document links to them and does
 not repeat them.
