@@ -43,6 +43,25 @@ export class BooksWorkflow {
     return bookSchema.parse(await response.json());
   }
 
+  // For a book whose ID is not known, such as one added through the UI. Call
+  // it before the book is submitted. The title must be unique to this test,
+  // because every book with exactly this title is deleted.
+  deleteByTitleAfterTest(title: string): void {
+    this.cleanup.register(`delete book titled "${title}"`, async () => {
+      const response = await this.client.listBooks();
+      if (response.status() !== 200) {
+        throw new Error(`GET returned ${response.status()}`);
+      }
+      // Lenient, so that unrelated books in a shared store cannot break this.
+      const books = z
+        .array(z.object({ id: bookIdSchema, title: z.unknown() }))
+        .parse(await response.json());
+      for (const book of books) {
+        if (book.title === title) await this.deleteAndConfirm(book.id);
+      }
+    });
+  }
+
   // Never throws for an unexpected response; judging it is left to the test.
   private async registerIfCreated(response: APIResponse): Promise<APIResponse> {
     if (response.ok()) {

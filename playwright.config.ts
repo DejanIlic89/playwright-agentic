@@ -42,6 +42,14 @@ export default defineConfig({
       },
     },
     {
+      // Flows across the Books UI and API. The fixtures set the base URL.
+      name: 'hybrid',
+      testDir: './tests/hybrid',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
       // Tests of the framework itself: no browser and no external application.
       name: 'framework',
       testDir: './tests/framework',

@@ -11,8 +11,8 @@ You implement test scenarios for this Playwright and TypeScript project.
 
 - Read CLAUDE.md and apply its conventions.
 - Read the implementation skill named by the parent and apply Part 2
-  only: .claude/skills/add-ui-test/SKILL.md for UI tests (e2e and
-  mocking), .claude/skills/add-api-test/SKILL.md for API tests.
+  only: .claude/skills/add-ui-test/SKILL.md for UI tests (e2e,
+  mocking, and hybrid), .claude/skills/add-api-test/SKILL.md for API tests.
   It is the single source of the implementation checklist, validation
   steps, and report format.
 - Skip Part 1 of the skill. It is parent-only orchestration.

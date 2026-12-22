@@ -7,7 +7,8 @@ coverage percentages are reported here.
 
 ## Scope
 
-This overview currently covers only the Post viewer feature. Other framework
+This overview currently covers only the Post viewer feature and the Books
+hybrid flows. Other framework
 areas (the `e2e` UI tests against demoqa.com and the `api` tests against
 JSONPlaceholder and the Books demo app) have not been inventoried yet and are not listed here.
 
@@ -47,3 +48,18 @@ Feature-level gaps not yet planned as scenarios:
 
 - No written requirements exist; expected results reflect current behavior.
 - A successful HTTP status with an invalid JSON body is not covered.
+
+## Books hybrid flows
+
+Plan: [docs/test-plans/books.md](test-plans/books.md)
+
+| ID                                   | Status      | Spec                                                                                                   | Known gaps                           |
+| ------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| [TC-006](test-plans/books.md#tc-006) | Implemented | [shows-book-created-through-api.spec.ts](../tests/hybrid/books/shows-book-created-through-api.spec.ts) | None recorded.                       |
+| [TC-007](test-plans/books.md#tc-007) | Implemented | [saves-book-added-through-ui.spec.ts](../tests/hybrid/books/saves-book-added-through-ui.spec.ts)       | Page error messages are not covered. |
+| [TC-008](test-plans/books.md#tc-008) | Implemented | [saves-edit-made-through-ui.spec.ts](../tests/hybrid/books/saves-edit-made-through-ui.spec.ts)         | Cancelling an edit is not covered.   |
+
+Feature-level gaps not yet planned as scenarios:
+
+- Deleting a book on the page, and updates or deletions made through the API
+  being shown on the page, are not covered.

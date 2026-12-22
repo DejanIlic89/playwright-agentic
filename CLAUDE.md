@@ -17,6 +17,8 @@ Use pnpm for package management.
 - tests/api/: API tests.
 - tests/mocking/: UI tests against the local demo app (demo/) with mocked
   API responses, run by the mocking project.
+- tests/hybrid/: flows across the Books UI and API, run by the hybrid
+  project.
 - tests/framework/: tests of the framework itself, run by the framework
   project without a browser or external application.
 - demo/: local demo app (Post viewer and Books app with a REST API;
@@ -55,8 +57,11 @@ Use pnpm for package management.
 - Books tests use src/fixtures/books.fixture.ts and create books through
   booksWorkflow, so that each one is deleted. Cleanup deletes only what its
   own test created. Use unique titles and do not assert total counts.
+- Hybrid tests use src/fixtures/books-ui.fixture.ts and mark business
+  actions with test.step. Tag each with its test plan ID (TC-006). Before
+  adding a book through the UI, call booksWorkflow.deleteByTitleAfterTest.
 - Use only Chromium for UI tests.
-- Keep the Playwright project names: e2e, api, mocking, and
+- Keep the Playwright project names: e2e, api, mocking, hybrid, and
   framework.
 
 ## Test reliability
@@ -78,6 +83,7 @@ Use pnpm for package management.
 - pnpm run test:e2e:headed
 - pnpm run test:api
 - pnpm run test:mocking
+- pnpm run test:hybrid
 - pnpm run test:framework
 - pnpm run report
 
