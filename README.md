@@ -148,6 +148,10 @@ These tests check **UI behavior under controlled responses**. The `api` project 
 
 Planned scenarios and known assertion gaps are recorded in the [test plan](docs/test-plans/post-viewer.md) and [coverage overview](docs/coverage.md).
 
+## Books demo app
+
+The same server also provides a [Books page](demo/books/index.html) at `/books/` with a REST API under `/api/books`. It keeps data in memory and has its own [API contract](demo/README.md). No tests use it yet.
+
 ## Agentic workflow
 
 The optional AI-assisted development workflow runs through **Claude Code**.
@@ -222,7 +226,7 @@ Review diffs and reported evidence before committing changes.
 | [`src/ui/models/`](src/ui/models/)         | UI data types.                                         |
 | [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                            |
 | [`src/testdata/`](src/testdata/)           | Deterministic test-data factories.                     |
-| [`demo/`](demo/)                           | Local Post viewer and Node HTTP server.                |
+| [`demo/`](demo/)                           | Local demo app and Node HTTP server.                   |
 | [`.claude/agents/`](.claude/agents/)       | Specialized Claude Code agents.                        |
 | [`.claude/skills/`](.claude/skills/)       | Reusable development workflows.                        |
 | [`docs/`](docs/)                           | Test plans, scenario coverage, and bug investigations. |
