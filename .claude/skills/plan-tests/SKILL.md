@@ -155,7 +155,7 @@ For each proposed scenario, provide:
 - Preconditions and test data.
 - Main actions.
 - Expected results and the source of those expectations.
-- Suggested Playwright project (e2e, api, or mocking).
+- Suggested Playwright project (e2e, api, mocking, or hybrid).
 - Existing fixtures, page objects, clients, or schemas to reuse.
 - Minimal supporting changes needed.
 - Priority and a brief justification.

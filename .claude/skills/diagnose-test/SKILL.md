@@ -15,15 +15,15 @@ $ARGUMENTS
 
 1. Read CLAUDE.md.
 2. Check the current branch and git status.
-3. Identify the failing test, its project (e2e, api, mocking, or
-   framework), the reported error, and any artifact paths provided.
+3. Identify the failing test, its project (e2e, api, mocking, hybrid,
+   or framework), the reported error, and any artifact paths provided.
 4. If the test or project cannot be determined from the input, ask
    instead of guessing.
 5. Read the failing spec and the relevant fixtures, page objects,
-   API clients, workflows, schemas, and playwright.config.ts. For mocking
-   and Books tests, also read the demo sources in `demo/`. Books tests may
-   attach `cleanup-failures`, and may run against an external app
-   (`BOOKS_UI_BASE_URL`, `BOOKS_API_BASE_URL`).
+   API clients, workflows, schemas, and playwright.config.ts. For
+   mocking, Books, and hybrid tests, also read the demo sources in
+   `demo/`. Books tests may attach `cleanup-failures`, and may run
+   against an external app (`BOOKS_UI_BASE_URL`, `BOOKS_API_BASE_URL`).
 
 ## Existing evidence
 

@@ -25,6 +25,7 @@ Tests run as standard Playwright specs. Claude Code and an LLM API key are not r
 | `e2e`       | [`tests/e2e/`](tests/e2e/)             | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.                              |
 | `api`       | [`tests/api/`](tests/api/)             | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios. The Books tests use the local demo app. |
 | `mocking`   | [`tests/mocking/`](tests/mocking/)     | Local demo app                                          | Browser tests of the local demo with controlled API responses.                      |
+| `hybrid`    | [`tests/hybrid/`](tests/hybrid/)       | Books demo app                                          | Flows that write through the Books UI or API and check through the other.           |
 | `framework` | [`tests/framework/`](tests/framework/) | Local processes                                         | Tests of the framework itself, such as base URL handling.                           |
 
 Browser tests use **Chromium only**. The `api` and `framework` projects do not launch a browser.
@@ -73,6 +74,7 @@ Tests start and stop their own demo servers. The `api` project starts one only f
 | `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.      |
 | `pnpm run test:api`        | Run the JSONPlaceholder and Books API tests.        |
 | `pnpm run test:mocking`    | Run the local mocked UI suite.                      |
+| `pnpm run test:hybrid`     | Run the Books UI and API flows.                     |
 | `pnpm run test:framework`  | Run the framework's own tests.                      |
 | `pnpm run typecheck`       | Check TypeScript without emitting build output.     |
 | `pnpm run format:check`    | Check formatting without changing files.            |
@@ -152,7 +154,7 @@ Planned scenarios and known assertion gaps are recorded in the [test plan](docs/
 
 ## Books demo app
 
-The same server also provides a [Books page](demo/books/index.html) at `/books/` with a REST API under `/api/books`. It keeps data in memory and has its own [API contract](demo/README.md). Its API tests are in [`tests/api/books/`](tests/api/books/) and run as part of the `api` project.
+The same server also provides a [Books page](demo/books/index.html) at `/books/` with a REST API under `/api/books`. It keeps data in memory and has its own [API contract](demo/README.md). Its API tests are in [`tests/api/books/`](tests/api/books/) and run as part of the `api` project. Flows across the page and the API are in [`tests/hybrid/`](tests/hybrid/) and have their own [test plan](docs/test-plans/books.md).
 
 By default each worker that needs the Books app starts its own demo server. To test an app that is already running and implements the [same contract](demo/README.md), set both variables. Setting only one is an error.
 
@@ -161,7 +163,7 @@ BOOKS_UI_BASE_URL=http://127.0.0.1:4173
 BOOKS_API_BASE_URL=http://127.0.0.1:4173/api
 ```
 
-The API paths are resolved against `BOOKS_API_BASE_URL` (`books`, `books/{id}`). An external store is shared by all workers and runs, so tests use unique titles, assert no total counts, and delete only the books they created. Every test that creates a book registers it for cleanup, which deletes it and confirms that it is gone. A cleanup failure fails the test.
+The API paths are resolved against `BOOKS_API_BASE_URL` (`books`, `books/{id}`). An external store is shared by all workers and runs, so tests use unique titles, assert no total counts, and delete only the books they created. A book added through the page has no known ID, so it is deleted by exact match on the unique title of its test. Every test that creates a book registers it for cleanup, which deletes it and confirms that it is gone. A cleanup failure fails the test.
 
 **Limitation in external mode:** cleanup runs inside the test worker. If the worker or run is terminated by force (killed process, crash, cancelled or timed-out CI job), cleanup does not run and the books created so far stay in the external app. A create request whose response never arrives cannot be cleaned up either. There is no sweeper for leftover books; remove them manually. With the managed demo app the data is lost together with its server.
 
@@ -187,13 +189,13 @@ Workers apply their skill's worker instructions without delegating again. Browse
 
 Type these commands directly in Claude Code:
 
-| Skill                                                     | Purpose                                                                                                           |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [`/plan-tests`](.claude/skills/plan-tests/SKILL.md)       | Assess existing coverage and propose scenarios from requirements or a saved plan.                                 |
-| [`/add-ui-test`](.claude/skills/add-ui-test/SKILL.md)     | Collect evidence and delegate an `e2e` or `mocking` scenario to `test-writer`.                                    |
-| [`/add-api-test`](.claude/skills/add-api-test/SKILL.md)   | Collect API requirements and evidence, then delegate implementation to `test-writer`.                             |
-| [`/review-tests`](.claude/skills/review-tests/SKILL.md)   | Request a separate, read-only review through `test-reviewer`.                                                     |
-| [`/diagnose-test`](.claude/skills/diagnose-test/SKILL.md) | Investigate an `e2e`, `api`, or `mocking` failure using available evidence and targeted reproduction when needed. |
+| Skill                                                     | Purpose                                                                                                                     |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`/plan-tests`](.claude/skills/plan-tests/SKILL.md)       | Assess existing coverage and propose scenarios from requirements or a saved plan.                                           |
+| [`/add-ui-test`](.claude/skills/add-ui-test/SKILL.md)     | Collect evidence and delegate an `e2e`, `mocking`, or `hybrid` scenario to `test-writer`.                                   |
+| [`/add-api-test`](.claude/skills/add-api-test/SKILL.md)   | Collect API requirements and evidence, then delegate implementation to `test-writer`.                                       |
+| [`/review-tests`](.claude/skills/review-tests/SKILL.md)   | Request a separate, read-only review through `test-reviewer`.                                                               |
+| [`/diagnose-test`](.claude/skills/diagnose-test/SKILL.md) | Investigate an `e2e`, `api`, `mocking`, or `hybrid` failure using available evidence and targeted reproduction when needed. |
 
 Planning does not authorize implementation. Review is a separate, explicitly requested operation.
 
@@ -229,21 +231,21 @@ Review diffs and reported evidence before committing changes.
 
 ## Repository structure
 
-| Path                                       | Contents                                               |
-| ------------------------------------------ | ------------------------------------------------------ |
-| [`tests/`](tests/)                         | Separate `e2e`, `api`, `mocking`, `framework` suites.  |
-| [`src/core/config/`](src/core/config/)     | Validated environment configuration.                   |
-| [`src/api/clients/`](src/api/clients/)     | Reusable API clients.                                  |
-| [`src/api/schemas/`](src/api/schemas/)     | Zod response schemas.                                  |
-| [`src/ui/pages/`](src/ui/pages/)           | UI page objects with locator getters.                  |
-| [`src/ui/models/`](src/ui/models/)         | UI data types.                                         |
-| [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                            |
-| [`src/testdata/`](src/testdata/)           | Deterministic test-data factories.                     |
-| [`demo/`](demo/)                           | Local demo app and Node HTTP server.                   |
-| [`.claude/agents/`](.claude/agents/)       | Specialized Claude Code agents.                        |
-| [`.claude/skills/`](.claude/skills/)       | Reusable development workflows.                        |
-| [`docs/`](docs/)                           | Test plans, scenario coverage, and bug investigations. |
-| [`.github/workflows/`](.github/workflows/) | GitHub Actions configuration.                          |
+| Path                                       | Contents                                                        |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| [`tests/`](tests/)                         | Separate `e2e`, `api`, `mocking`, `hybrid`, `framework` suites. |
+| [`src/core/config/`](src/core/config/)     | Validated environment configuration.                            |
+| [`src/api/clients/`](src/api/clients/)     | Reusable API clients.                                           |
+| [`src/api/schemas/`](src/api/schemas/)     | Zod response schemas.                                           |
+| [`src/ui/pages/`](src/ui/pages/)           | UI page objects with locator getters.                           |
+| [`src/ui/models/`](src/ui/models/)         | UI data types.                                                  |
+| [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                                     |
+| [`src/testdata/`](src/testdata/)           | Deterministic test-data factories.                              |
+| [`demo/`](demo/)                           | Local demo app and Node HTTP server.                            |
+| [`.claude/agents/`](.claude/agents/)       | Specialized Claude Code agents.                                 |
+| [`.claude/skills/`](.claude/skills/)       | Reusable development workflows.                                 |
+| [`docs/`](docs/)                           | Test plans, scenario coverage, and bug investigations.          |
+| [`.github/workflows/`](.github/workflows/) | GitHub Actions configuration.                                   |
 
 ## Test design conventions
 
@@ -296,11 +298,11 @@ Each matrix job:
 
 1. Installs dependencies with the frozen lockfile.
 2. Checks formatting and TypeScript types.
-3. Installs Chromium when running `e2e` or `mocking`.
+3. Installs Chromium when running `e2e`, `hybrid`, or `mocking`.
 4. Runs its assigned project.
 5. Uploads available reports and test results.
 
-The matrix contains `api`, `e2e`, `mocking`, and `framework`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
+The matrix contains `api`, `e2e`, `hybrid`, `mocking`, and `framework`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
 
 In CI, failed tests are retried twice, and a test that passes only on retry still fails the run (`failOnFlakyTests`).
 

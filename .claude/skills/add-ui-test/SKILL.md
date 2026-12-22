@@ -1,6 +1,6 @@
 ---
 name: add-ui-test
-description: Collect evidence for a UI or mocked UI scenario, delegate implementation and validation to the test-writer subagent, and relay its report.
+description: Collect evidence for a UI, mocked UI, or hybrid scenario, delegate implementation and validation to the test-writer subagent, and relay its report.
 argument-hint: '<page URL and scenario with expected results>'
 disable-model-invocation: true
 ---
@@ -8,7 +8,8 @@ disable-model-invocation: true
 # Add a UI test
 
 This skill covers UI tests in `tests/e2e/` (against https://demoqa.com)
-and mocked UI tests in `tests/mocking/` (against the local demo app).
+mocked UI tests in `tests/mocking/` (against the local demo app), and
+hybrid tests in `tests/hybrid/` (the Books page and its API).
 
 This skill has two parts:
 
@@ -38,7 +39,7 @@ relay the result.
    ticket description, or a saved test-plan reference (for example,
    a `TC-` ID in `docs/test-plans/`).
 5. Identify the target project: e2e for `tests/e2e/`, mocking for
-   `tests/mocking/`.
+   `tests/mocking/`, hybrid for `tests/hybrid/`.
 6. If expected behavior is missing or ambiguous, clarify it with the
    user before delegating.
 
@@ -90,6 +91,16 @@ For mocking tests:
    behavior.
 7. Separate the demo's current behavior from the user's expected
    behavior.
+
+For hybrid tests:
+
+1. Code-derived evidence comes from `demo/books/`, the contract in
+   `demo/README.md`, `src/fixtures/books-ui.fixture.ts`, and the
+   neighbouring specs in `tests/hybrid/`. The test-writer reads these
+   files directly.
+2. Do not intercept requests; these tests use the real Books API. Explore
+   at runtime only if the code is insufficient, against a manual demo
+   server as described in Demo server lifecycle.
 
 ### Demo server lifecycle
 
@@ -202,7 +213,9 @@ affect them, but it must not be left running.
 
 ### Implementation
 
-1. Follow the existing project conventions.
+1. Follow the existing project conventions. For `tests/hybrid/`, reuse
+   `books-ui.fixture.ts`, `BooksPage`, and `booksWorkflow`, follow the
+   Books conventions in CLAUDE.md, and do not intercept requests.
 2. For `tests/e2e/`: reuse or extend page objects and the custom UI
    fixture, and use getters for locators. Navigate with paths relative to
    the base URL, without a leading slash.
@@ -222,12 +235,12 @@ affect them, but it must not be left running.
 ### Validation
 
 Use the project of the test: e2e for `tests/e2e/`, mocking for
-`tests/mocking/`.
+`tests/mocking/`, hybrid for `tests/hybrid/`.
 
 1. Run pnpm run format:check.
 2. Run pnpm run typecheck.
 3. Run the new or changed test with --project=<project>.
-4. Run the full project suite (pnpm run test:e2e or pnpm run test:mocking).
+4. Run the full project suite (pnpm run test:e2e, test:mocking, or test:hybrid).
 5. Investigate failures using the error output and available traces.
 6. Distinguish application defects, test defects, and environment issues.
 7. Review the complete diff, including new files.

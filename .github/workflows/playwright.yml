@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [api, e2e, mocking, framework]
+        project: [api, e2e, hybrid, mocking, framework]
 
     steps:
       - name: Checkout repository
@@ -45,7 +45,7 @@ jobs:
         run: pnpm run typecheck
 
       - name: Install Chromium
-        if: matrix.project == 'e2e' || matrix.project == 'mocking'
+        if: contains(fromJSON('["e2e", "hybrid", "mocking"]'), matrix.project)
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run tests
