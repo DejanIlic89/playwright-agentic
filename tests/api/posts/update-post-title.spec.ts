@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures/api.fixture.js';
-import { postSchema } from '../../../src/schemas/post.schema.js';
+import { postSchema } from '../../../src/api/schemas/post.schema.js';
 
 test('PATCH /posts/1 updates the post title', async ({ postsClient }) => {
   const postId = 1;

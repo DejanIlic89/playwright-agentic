@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures/api.fixture.js';
-import { postSchema } from '../../../src/schemas/post.schema.js';
+import { postSchema } from '../../../src/api/schemas/post.schema.js';
 
 test('GET /posts/1 returns the expected post', async ({ postsClient }) => {
   const response = await postsClient.getPost(1);

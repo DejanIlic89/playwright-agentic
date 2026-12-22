@@ -1,6 +1,6 @@
 import { test, expect } from '../../../src/fixtures/ui.fixture.js';
-import { createWebTableRecord } from '../../../src/data/web-table-record.factory.js';
-import type { WebTableRecord } from '../../../src/types/web-table-record.js';
+import { createWebTableRecord } from '../../../src/testdata/web-table-record.factory.js';
+import type { WebTableRecord } from '../../../src/ui/models/web-table-record.js';
 
 const alpha = createWebTableRecord({
   firstName: 'Alpha',

@@ -19,12 +19,16 @@ Use pnpm for package management.
   project without a browser or external application.
 - demo/: local demo app served on http://127.0.0.1:4173 by Playwright's
   webServer.
-- src/pages/: page objects.
-- src/api/: API clients.
+- src/core/config/: validated environment configuration (env.ts, base
+  URLs) and base URL normalization (base-url.ts).
+- src/api/clients/: API clients.
+- src/api/schemas/: Zod response schemas.
+- src/ui/pages/: page objects.
+- src/ui/models/: UI data types.
 - src/fixtures/: custom Playwright fixtures.
-- src/schemas/: Zod response schemas.
-- src/config/env.ts: validated environment configuration (base URLs).
-- src/config/base-url.ts: base URL validation and normalization.
+- src/testdata/: test data factories.
+- Dependencies: core imports nothing from api or ui; api and ui do not
+  import each other; fixtures compose them.
 
 ## Conventions
 

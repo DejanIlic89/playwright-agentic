@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { normalizeBaseUrl } from './base-url.js';
 
-const envFilePath = fileURLToPath(new URL('../../.env', import.meta.url));
+const envFilePath = fileURLToPath(new URL('../../../.env', import.meta.url));
 
 // The .env file is optional. Existing process variables take precedence.
 // Options are explicit so DOTENV_* environment variables cannot change them.
