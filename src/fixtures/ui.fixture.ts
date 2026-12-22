@@ -1,7 +1,7 @@
 import { test as base, expect } from '@playwright/test';
-import { CheckBoxPage } from '../pages/check-box.page.js';
-import { TextBoxPage } from '../pages/text-box.page.js';
-import { WebTablesPage } from '../pages/web-tables.page.js';
+import { CheckBoxPage } from '../ui/pages/check-box.page.js';
+import { TextBoxPage } from '../ui/pages/text-box.page.js';
+import { WebTablesPage } from '../ui/pages/web-tables.page.js';
 
 type UiFixtures = {
   checkBoxPage: CheckBoxPage;

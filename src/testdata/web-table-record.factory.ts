@@ -1,4 +1,4 @@
-import type { WebTableRecord } from '../types/web-table-record.js';
+import type { WebTableRecord } from '../ui/models/web-table-record.js';
 
 // Returns a new record on every call; overrides replace the matching defaults.
 export function createWebTableRecord(

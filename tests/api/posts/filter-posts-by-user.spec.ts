@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures/api.fixture.js';
-import { postsSchema } from '../../../src/schemas/post.schema.js';
+import { postsSchema } from '../../../src/api/schemas/post.schema.js';
 
 const userIds = [1, 2, 3];
 

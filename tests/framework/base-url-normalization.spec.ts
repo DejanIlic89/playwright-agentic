@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { normalizeBaseUrl } from '../../src/config/base-url.js';
+import { normalizeBaseUrl } from '../../src/core/config/base-url.js';
 
 const cases = [
   {

@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test, expect } from '@playwright/test';
-import { PostsClient } from '../../src/api/posts.client.js';
-import { normalizeBaseUrl } from '../../src/config/base-url.js';
+import { PostsClient } from '../../src/api/clients/posts.client.js';
+import { normalizeBaseUrl } from '../../src/core/config/base-url.js';
 
 test('posts client keeps the base URL path prefix', async ({ playwright }) => {
   const received: string[] = [];

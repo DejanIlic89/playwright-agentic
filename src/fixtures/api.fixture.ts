@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { PostsClient } from '../api/posts.client.js';
+import { PostsClient } from '../api/clients/posts.client.js';
 
 type ApiFixtures = {
   postsClient: PostsClient;

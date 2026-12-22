@@ -97,7 +97,7 @@ pnpm exec playwright test --list
 
 ## Environment configuration
 
-Base URLs are loaded and validated by [`src/config/env.ts`](src/config/env.ts).
+Base URLs are loaded and validated by [`src/core/config/env.ts`](src/core/config/env.ts).
 
 | Variable       | Used by       | Default                                |
 | -------------- | ------------- | -------------------------------------- |
@@ -218,13 +218,13 @@ Review diffs and reported evidence before committing changes.
 | Path                                       | Contents                                               |
 | ------------------------------------------ | ------------------------------------------------------ |
 | [`tests/`](tests/)                         | Separate `e2e`, `api`, `mocking`, `framework` suites.  |
-| [`src/pages/`](src/pages/)                 | UI page objects with locator getters.                  |
-| [`src/api/`](src/api/)                     | Reusable API clients.                                  |
+| [`src/core/config/`](src/core/config/)     | Validated environment configuration.                   |
+| [`src/api/clients/`](src/api/clients/)     | Reusable API clients.                                  |
+| [`src/api/schemas/`](src/api/schemas/)     | Zod response schemas.                                  |
+| [`src/ui/pages/`](src/ui/pages/)           | UI page objects with locator getters.                  |
+| [`src/ui/models/`](src/ui/models/)         | UI data types.                                         |
 | [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                            |
-| [`src/schemas/`](src/schemas/)             | Zod response schemas.                                  |
-| [`src/data/`](src/data/)                   | Deterministic test-data factories.                     |
-| [`src/types/`](src/types/)                 | Shared TypeScript types.                               |
-| [`src/config/`](src/config/)               | Validated environment configuration.                   |
+| [`src/testdata/`](src/testdata/)           | Deterministic test-data factories.                     |
 | [`demo/`](demo/)                           | Local Post viewer and Node HTTP server.                |
 | [`.claude/agents/`](.claude/agents/)       | Specialized Claude Code agents.                        |
 | [`.claude/skills/`](.claude/skills/)       | Reusable development workflows.                        |

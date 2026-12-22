@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures/ui.fixture.js';
-import { createWebTableRecord } from '../../../src/data/web-table-record.factory.js';
+import { createWebTableRecord } from '../../../src/testdata/web-table-record.factory.js';
 
 const record = createWebTableRecord({
   firstName: 'Taylor',

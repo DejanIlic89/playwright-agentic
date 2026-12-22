@@ -1,6 +1,6 @@
 import { test, expect } from '../../../src/fixtures/api.fixture.js';
-import type { CreatePostPayload } from '../../../src/api/posts.client.js';
-import { postSchema } from '../../../src/schemas/post.schema.js';
+import type { CreatePostPayload } from '../../../src/api/clients/posts.client.js';
+import { postSchema } from '../../../src/api/schemas/post.schema.js';
 
 test('POST /posts returns the created post', async ({ postsClient }) => {
   const payload: CreatePostPayload = {

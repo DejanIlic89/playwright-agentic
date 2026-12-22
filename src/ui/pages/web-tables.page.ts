@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { WebTableRecord } from '../types/web-table-record.js';
+import type { WebTableRecord } from '../models/web-table-record.js';
 
 export class WebTablesPage {
   constructor(private readonly page: Page) {}

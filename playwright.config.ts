@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { env } from './src/config/env.js';
+import { env } from './src/core/config/env.js';
 
 export default defineConfig({
   testDir: './tests',
