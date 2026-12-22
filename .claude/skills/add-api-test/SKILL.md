@@ -117,7 +117,8 @@ relay the result.
 ### Implementation
 
 1. Follow the existing project conventions.
-2. Reuse or extend API clients and the custom API fixture.
+2. Reuse or extend API clients and the custom API fixture. Client paths
+   are relative to the base URL, without a leading slash.
 3. Reuse or extend Zod schemas for response validation where applicable.
 4. Keep business assertions in tests, not in clients.
 5. Add one scenario per spec file and parameterize equivalent cases.

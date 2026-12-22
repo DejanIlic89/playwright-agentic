@@ -42,6 +42,11 @@ export default defineConfig({
         baseURL: 'http://127.0.0.1:4173',
       },
     },
+    {
+      // Tests of the framework itself: no browser and no external application.
+      name: 'framework',
+      testDir: './tests/framework',
+    },
   ],
 
   webServer: {

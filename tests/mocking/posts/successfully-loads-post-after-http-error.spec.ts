@@ -39,7 +39,7 @@ test('successfully loads a post after an HTTP error', async ({ page }) => {
     }
   });
 
-  await page.goto('/');
+  await page.goto('./');
 
   const loadPostButton = page.getByRole('button', { name: 'Load post' });
   const status = page.getByRole('status');

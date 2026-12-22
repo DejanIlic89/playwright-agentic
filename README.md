@@ -20,16 +20,17 @@ Tests run as standard Playwright specs. Claude Code and an LLM API key are not r
 
 ## Test projects
 
-| Project   | Location                           | Target                                                  | Purpose                                                        |
-| --------- | ---------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
-| `e2e`     | [`tests/e2e/`](tests/e2e/)         | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.         |
-| `api`     | [`tests/api/`](tests/api/)         | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios.                    |
-| `mocking` | [`tests/mocking/`](tests/mocking/) | `http://127.0.0.1:4173`                                 | Browser tests of the local demo with controlled API responses. |
+| Project     | Location                               | Target                                                  | Purpose                                                        |
+| ----------- | -------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| `e2e`       | [`tests/e2e/`](tests/e2e/)             | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.         |
+| `api`       | [`tests/api/`](tests/api/)             | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios.                    |
+| `mocking`   | [`tests/mocking/`](tests/mocking/)     | `http://127.0.0.1:4173`                                 | Browser tests of the local demo with controlled API responses. |
+| `framework` | [`tests/framework/`](tests/framework/) | Local stubs only                                        | Tests of the framework itself, such as base URL handling.      |
 
-Browser tests use **Chromium only**. The `api` project does not launch a browser.
+Browser tests use **Chromium only**. The `api` and `framework` projects do not launch a browser.
 
 > [!IMPORTANT]
-> The shared Playwright configuration starts the local demo server for every project, including `api` and `e2e`. Port `4173` must be available.
+> The shared Playwright configuration starts the local demo server for every project, including `api`, `e2e`, and `framework`. Port `4173` must be available.
 >
 > With `reuseExistingServer: false`, Playwright starts this checkout's server instead of reusing another one.
 
@@ -75,6 +76,7 @@ Playwright manages the demo server during test runs. Stop any separately started
 | `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.                     |
 | `pnpm run test:api`        | Run the JSONPlaceholder API suite.                                 |
 | `pnpm run test:mocking`    | Run the local mocked UI suite.                                     |
+| `pnpm run test:framework`  | Run the framework's own tests.                                     |
 | `pnpm run typecheck`       | Check TypeScript without emitting build output.                    |
 | `pnpm run format:check`    | Check formatting without changing files.                           |
 | `pnpm run format`          | Apply the repository's Prettier configuration.                     |
@@ -104,7 +106,9 @@ Base URLs are loaded and validated by [`src/config/env.ts`](src/config/env.ts).
 
 Defaults apply only when a variable is **undefined**.
 
-Empty values, invalid URLs, and protocols other than HTTP or HTTPS fail configuration loading before tests start. Both variables are validated when the shared configuration loads.
+A base URL may include a path prefix, for example `https://example.test/api/v1`. A trailing slash is added when missing, and tests use paths relative to it (`posts/1`, not `/posts/1`).
+
+Configuration loading fails before tests start for an empty value, a protocol other than HTTP or HTTPS, or an ambiguous URL: whitespace, backslashes, credentials, a query or fragment, repeated slashes in the path, or `.` and `..` segments. Both variables are validated when the shared configuration loads.
 
 ### Optional local overrides
 
@@ -213,7 +217,7 @@ Review diffs and reported evidence before committing changes.
 
 | Path                                       | Contents                                               |
 | ------------------------------------------ | ------------------------------------------------------ |
-| [`tests/`](tests/)                         | Separate `e2e`, `api`, and `mocking` suites.           |
+| [`tests/`](tests/)                         | Separate `e2e`, `api`, `mocking`, `framework` suites.  |
 | [`src/pages/`](src/pages/)                 | UI page objects with locator getters.                  |
 | [`src/api/`](src/api/)                     | Reusable API clients.                                  |
 | [`src/fixtures/`](src/fixtures/)           | Custom UI and API fixtures.                            |
@@ -282,7 +286,7 @@ Each matrix job:
 4. Runs its assigned project.
 5. Uploads available reports and test results.
 
-The matrix contains `api`, `e2e`, and `mocking`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
+The matrix contains `api`, `e2e`, `mocking`, and `framework`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
 
 In CI, failed tests are retried twice, and a test that passes only on retry still fails the run (`failOnFlakyTests`).
 

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { normalizeBaseUrl } from './base-url.js';
 
 const envFilePath = fileURLToPath(new URL('../../.env', import.meta.url));
 
@@ -17,21 +18,25 @@ if (envFileError && envFileError.code !== 'ENOENT') {
   throw new Error(`Failed to load ${envFilePath}: ${envFileError.message}`);
 }
 
-const httpUrl = (defaultUrl: string) =>
+const baseUrl = (defaultUrl: string) =>
   z
     .string()
-    .min(1, 'must not be empty')
-    .pipe(
-      z.url({
-        protocol: /^https?$/,
-        error: 'must be a valid HTTP or HTTPS URL',
-      }),
-    )
-    .default(defaultUrl);
+    .default(defaultUrl)
+    .transform((value, context) => {
+      try {
+        return normalizeBaseUrl(value);
+      } catch (error) {
+        context.addIssue({
+          code: 'custom',
+          message: error instanceof Error ? error.message : String(error),
+        });
+        return z.NEVER;
+      }
+    });
 
 const envSchema = z.object({
-  UI_BASE_URL: httpUrl('https://demoqa.com'),
-  API_BASE_URL: httpUrl('https://jsonplaceholder.typicode.com'),
+  UI_BASE_URL: baseUrl('https://demoqa.com'),
+  API_BASE_URL: baseUrl('https://jsonplaceholder.typicode.com'),
 });
 
 const result = envSchema.safeParse({

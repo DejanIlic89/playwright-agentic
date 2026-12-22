@@ -204,7 +204,8 @@ server left on port 4173 makes the test-writer's validation fail.
 
 1. Follow the existing project conventions.
 2. For `tests/e2e/`: reuse or extend page objects and the custom UI
-   fixture, and use getters for locators.
+   fixture, and use getters for locators. Navigate with paths relative to
+   the base URL, without a leading slash.
 3. For `tests/mocking/`: follow the existing standalone demo specs.
    Built-in fixtures (for example, `page`) and inline locators are
    allowed, as CLAUDE.md permits. Do not add page objects, custom

@@ -23,7 +23,7 @@ test('displays an error when the API returns HTTP 500', async ({ page }) => {
     });
   });
 
-  await page.goto('/');
+  await page.goto('./');
 
   const loadPostButton = page.getByRole('button', { name: 'Load post' });
   await loadPostButton.click();

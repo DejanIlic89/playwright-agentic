@@ -39,7 +39,7 @@ test('shows loading state while the API response is pending', async ({
     });
   });
 
-  await page.goto('/');
+  await page.goto('./');
 
   const loadPostButton = page.getByRole('button', { name: 'Load post' });
   const status = page.getByRole('status');

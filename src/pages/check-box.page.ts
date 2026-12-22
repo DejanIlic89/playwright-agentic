@@ -53,7 +53,7 @@ export class CheckBoxPage {
   }
 
   async open(): Promise<void> {
-    await this.page.goto('/checkbox');
+    await this.page.goto('checkbox');
   }
 
   async expandHome(): Promise<void> {
