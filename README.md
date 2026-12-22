@@ -323,6 +323,7 @@ The quality gate passes only when all test jobs succeeded and every planned test
 
 ## Documentation
 
+- [CI recovery verification](docs/ci-recovery-verification.md): how failed-job re-runs were verified, and known limitations.
 - [Test baseline](docs/test-baseline.md): recorded suite results before the framework changes.
 - [Post viewer test plan](docs/test-plans/post-viewer.md): scenario IDs, expected results, and requirement provenance.
 - [Coverage overview](docs/coverage.md): scenario implementation status and known gaps.
