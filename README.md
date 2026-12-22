@@ -288,23 +288,38 @@ The current configuration retains traces and screenshots for failures.
 
 ### GitHub Actions
 
-The [Playwright workflow](.github/workflows/playwright.yml) runs on:
+The [Playwright workflow](.github/workflows/playwright.yml) runs on pull requests targeting `main`, pushes to `main`, and manual dispatch. A new push to a pull request cancels its older run.
 
-- Pull requests targeting `main`.
-- Pushes to `main`.
-- Manual workflow dispatch.
+| Job       | What it does                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `quality` | Checks formatting and TypeScript types, once per run.                                                          |
+| `plan`    | Lists the tests that every project shard must run and builds the job matrix. Shards without tests get no job.  |
+| `test`    | One job per project and shard. A failing job does not stop the others.                                         |
+| `report`  | Selects each shard's results, verifies them, merges one report, uploads it, and then applies the quality gate. |
 
-Each matrix job:
+Manual runs accept these inputs. Pull requests and pushes always use the defaults.
 
-1. Installs dependencies with the frozen lockfile.
-2. Checks formatting and TypeScript types.
-3. Installs Chromium when running `e2e`, `hybrid`, or `mocking`.
-4. Runs its assigned project.
-5. Uploads available reports and test results.
+| Input      | Default | Meaning                                                  |
+| ---------- | ------- | -------------------------------------------------------- |
+| `projects` | all     | Comma-separated project names, for example `api,hybrid`. |
+| `shards`   | `1`     | Native Playwright shards per project (1-8).              |
+| `workers`  | `1`     | Workers per shard (1-16).                                |
+| `retries`  | `2`     | Retries of a failed test within one job (0-5).           |
 
-The matrix contains `api`, `e2e`, `hybrid`, `mocking`, and `framework`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
+#### Retries and re-runs
 
-In CI, failed tests are retried twice, and a test that passes only on retry still fails the run (`failOnFlakyTests`).
+- A **retry** is Playwright running a failed test again inside the same job. A test that passes only on retry is flaky and fails the run (`failOnFlakyTests`).
+- A **re-run** is GitHub Actions running jobs again as a new attempt of the same workflow run, for example with **Re-run failed jobs**. For each shard the report uses only the latest attempt that started. If that attempt has no complete results, the shard is reported as missing; older results are never used in its place. This also holds for a job that stopped before uploading anything, which the report detects from GitHub's job list.
+
+#### Artifacts
+
+Names carry the attempt, and artifacts are kept for seven days.
+
+- `playwright-report-<complete|incomplete>-attempt-<n>`: the merged HTML report, JSON results, and summary. Open the HTML report with `pnpm exec playwright show-report <path>/html`.
+- `results-<project>-<shard>-attempt-<n>`: one shard's blob report, JSON results, traces, and screenshots, including those of earlier attempts.
+- `started-...` and `plan-...`: bookkeeping for the report job.
+
+The quality gate passes only when all test jobs succeeded and every planned test ran exactly once and passed. The scripts are described in [`scripts/ci/`](scripts/ci/README.md).
 
 ## Documentation
 
