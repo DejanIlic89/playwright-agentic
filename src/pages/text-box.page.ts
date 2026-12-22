@@ -35,7 +35,7 @@ export class TextBoxPage {
   }
 
   async open(): Promise<void> {
-    await this.page.goto('/text-box');
+    await this.page.goto('text-box');
   }
 
   async fillForm(fullName: string, email: string): Promise<void> {

@@ -22,7 +22,7 @@ test('displays the post title from a mocked API response', async ({ page }) => {
     });
   });
 
-  await page.goto('/');
+  await page.goto('./');
 
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
   expect(interceptedMethods).toEqual([]);

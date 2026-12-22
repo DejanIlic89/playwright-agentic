@@ -9,6 +9,7 @@
     "test:e2e:headed": "playwright test --project=e2e --headed",
     "test:api": "playwright test --project=api",
     "test:mocking": "playwright test --project=mocking",
+    "test:framework": "playwright test --project=framework",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report",
     "format": "prettier --write .",

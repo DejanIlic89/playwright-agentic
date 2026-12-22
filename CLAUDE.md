@@ -15,6 +15,8 @@ Use pnpm for package management.
 - tests/api/: API tests.
 - tests/mocking/: UI tests against the local demo app (demo/) with mocked
   API responses, run by the mocking project.
+- tests/framework/: tests of the framework itself, run by the framework
+  project without a browser or external application.
 - demo/: local demo app served on http://127.0.0.1:4173 by Playwright's
   webServer.
 - src/pages/: page objects.
@@ -22,6 +24,7 @@ Use pnpm for package management.
 - src/fixtures/: custom Playwright fixtures.
 - src/schemas/: Zod response schemas.
 - src/config/env.ts: validated environment configuration (base URLs).
+- src/config/base-url.ts: base URL validation and normalization.
 
 ## Conventions
 
@@ -30,12 +33,16 @@ Use pnpm for package management.
 - Parameterize cases that exercise the same scenario.
 - Use the existing custom fixtures for UI and API tests.
 - Exception: the small standalone demo tests in tests/mocking/ may use
-  built-in Playwright fixtures (for example, page) directly.
+  built-in Playwright fixtures (for example, page) directly, as may the
+  framework tests in tests/framework/.
+- Request and navigation paths are relative to the base URL, without a
+  leading slash (posts/1, checkbox, ./), so that a path prefix is kept.
 - Reuse existing page objects, API clients, and schemas.
 - Define page object locators with getters.
 - Keep business assertions in tests.
 - Use only Chromium for UI tests.
-- Keep the Playwright project names: e2e, api, and mocking.
+- Keep the Playwright project names: e2e, api, mocking, and
+  framework.
 
 ## Test reliability
 
@@ -56,6 +63,7 @@ Use pnpm for package management.
 - pnpm run test:e2e:headed
 - pnpm run test:api
 - pnpm run test:mocking
+- pnpm run test:framework
 - pnpm run report
 
 ## Working process

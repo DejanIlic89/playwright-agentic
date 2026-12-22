@@ -80,7 +80,7 @@ export class WebTablesPage {
   }
 
   async open(): Promise<void> {
-    await this.page.goto('/webtables');
+    await this.page.goto('webtables');
     await this.populatedRows.first().waitFor();
   }
 
