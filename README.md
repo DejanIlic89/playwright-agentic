@@ -37,7 +37,7 @@ Browser tests use **Chromium only**. The `api` project does not launch a browser
 
 ### Prerequisites
 
-- **Node.js 22**, the version used in GitHub Actions.
+- **Node.js 24**. [`.nvmrc`](.nvmrc) pins the exact version used locally and in GitHub Actions; [`package.json`](package.json) declares the supported range.
 - **pnpm**, using the version pinned in [`package.json`](package.json).
 - Network access to install dependencies and Chromium.
 - Access to the public target applications when running `e2e` and `api` tests.
@@ -47,6 +47,10 @@ Browser tests use **Chromium only**. The `api` project does not launch a browser
 ```powershell
 git clone https://github.com/DejanIlic89/playwright-agentic.git
 cd playwright-agentic
+
+# nvm (Linux/macOS) reads .nvmrc; with nvm-windows, pass the version from .nvmrc:
+nvm install 24.24.0
+nvm use 24.24.0
 
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
@@ -278,10 +282,13 @@ Each matrix job:
 4. Runs its assigned project.
 5. Uploads available reports and test results.
 
-The matrix contains `api`, `e2e`, and `mocking`. Artifacts are named `playwright-results-<project>` and retained for seven days.
+The matrix contains `api`, `e2e`, and `mocking`. Artifacts are named `playwright-results-<project>-attempt-<run attempt>`, so a re-run does not collide with an earlier attempt, and are retained for seven days.
+
+In CI, failed tests are retried twice, and a test that passes only on retry still fails the run (`failOnFlakyTests`).
 
 ## Documentation
 
+- [Test baseline](docs/test-baseline.md): recorded suite results before the framework changes.
 - [Post viewer test plan](docs/test-plans/post-viewer.md): scenario IDs, expected results, and requirement provenance.
 - [Coverage overview](docs/coverage.md): scenario implementation status and known gaps.
 - [Web Tables delete investigation](docs/bugs/webtables-delete-removes-unrelated-records.md): reproduction steps and evidence for unintended record removal.
