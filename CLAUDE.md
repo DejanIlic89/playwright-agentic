@@ -17,8 +17,9 @@ Use pnpm for package management.
   API responses, run by the mocking project.
 - tests/framework/: tests of the framework itself, run by the framework
   project without a browser or external application.
-- demo/: local demo app served on http://127.0.0.1:4173 by Playwright's
-  webServer.
+- demo/: local demo app. Tests get their own server on a free port from
+  the demoServer fixture; pnpm run demo:start serves port 4173 for manual
+  use. The framework starts it as a process and does not import it.
 - src/core/config/: validated environment configuration (env.ts, base
   URLs) and base URL normalization (base-url.ts).
 - src/api/clients/: API clients.
@@ -36,9 +37,10 @@ Use pnpm for package management.
 - Use one scenario per spec file.
 - Parameterize cases that exercise the same scenario.
 - Use the existing custom fixtures for UI and API tests.
-- Exception: the small standalone demo tests in tests/mocking/ may use
-  built-in Playwright fixtures (for example, page) directly, as may the
-  framework tests in tests/framework/.
+- Exception: the small standalone demo tests in tests/mocking/ import test
+  and expect from src/fixtures/demo.fixture.ts and may use built-in
+  fixtures (for example, page) directly. The framework tests in
+  tests/framework/ may use Playwright's test directly.
 - Request and navigation paths are relative to the base URL, without a
   leading slash (posts/1, checkbox, ./), so that a path prefix is kept.
 - Reuse existing page objects, API clients, and schemas.

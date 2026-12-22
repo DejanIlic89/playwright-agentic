@@ -2,7 +2,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const HOST = '127.0.0.1';
-const PORT = 4173;
+// PORT=0 lets the operating system choose a free port.
+const PORT = Number(process.env.PORT ?? 4173);
 const PAGE_URL = new URL('./posts/index.html', import.meta.url);
 
 const server = createServer(async (request, response) => {
@@ -27,6 +28,15 @@ const server = createServer(async (request, response) => {
   }
 });
 
+// Printed only once the server accepts connections, so it signals readiness.
 server.listen(PORT, HOST, () => {
-  console.log(`Demo server running at http://${HOST}:${PORT}/`);
+  const { port } = server.address();
+  console.log(`Demo server running at http://${HOST}:${port}/`);
 });
+
+// Opt-in, for a parent process that manages this server: exit when the parent
+// closes stdin or dies, so that no orphaned server is left behind.
+if (process.env.DEMO_EXIT_ON_STDIN_CLOSE === '1') {
+  process.stdin.on('close', () => process.exit(0));
+  process.stdin.resume();
+}

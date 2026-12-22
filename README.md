@@ -24,15 +24,12 @@ Tests run as standard Playwright specs. Claude Code and an LLM API key are not r
 | ----------- | -------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
 | `e2e`       | [`tests/e2e/`](tests/e2e/)             | [DemoQA](https://demoqa.com)                            | Browser tests against the public practice application.         |
 | `api`       | [`tests/api/`](tests/api/)             | [JSONPlaceholder](https://jsonplaceholder.typicode.com) | HTTP response validation and API scenarios.                    |
-| `mocking`   | [`tests/mocking/`](tests/mocking/)     | `http://127.0.0.1:4173`                                 | Browser tests of the local demo with controlled API responses. |
-| `framework` | [`tests/framework/`](tests/framework/) | Local stubs only                                        | Tests of the framework itself, such as base URL handling.      |
+| `mocking`   | [`tests/mocking/`](tests/mocking/)     | Local demo app                                          | Browser tests of the local demo with controlled API responses. |
+| `framework` | [`tests/framework/`](tests/framework/) | Local processes                                         | Tests of the framework itself, such as base URL handling.      |
 
 Browser tests use **Chromium only**. The `api` and `framework` projects do not launch a browser.
 
-> [!IMPORTANT]
-> The shared Playwright configuration starts the local demo server for every project, including `api`, `e2e`, and `framework`. Port `4173` must be available.
->
-> With `reuseExistingServer: false`, Playwright starts this checkout's server instead of reusing another one.
+Only tests that use the local demo app start it: each worker gets its own server process on a free port, and stops it afterwards. No port has to be available, and `api` and `e2e` runs start no server.
 
 ## Quick start
 
@@ -65,23 +62,23 @@ On Linux hosts that also need browser system dependencies, use:
 pnpm exec playwright install --with-deps chromium
 ```
 
-Playwright manages the demo server during test runs. Stop any separately started demo server before running tests.
+Tests start and stop their own demo servers.
 
 ## Test commands
 
-| Command                    | Purpose                                                            |
-| -------------------------- | ------------------------------------------------------------------ |
-| `pnpm test`                | Run all configured projects.                                       |
-| `pnpm run test:e2e`        | Run the DemoQA browser suite.                                      |
-| `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.                     |
-| `pnpm run test:api`        | Run the JSONPlaceholder API suite.                                 |
-| `pnpm run test:mocking`    | Run the local mocked UI suite.                                     |
-| `pnpm run test:framework`  | Run the framework's own tests.                                     |
-| `pnpm run typecheck`       | Check TypeScript without emitting build output.                    |
-| `pnpm run format:check`    | Check formatting without changing files.                           |
-| `pnpm run format`          | Apply the repository's Prettier configuration.                     |
-| `pnpm run report`          | Open the existing Playwright HTML report.                          |
-| `pnpm run demo:start`      | Start the demo manually for exploration. Stop it before test runs. |
+| Command                    | Purpose                                             |
+| -------------------------- | --------------------------------------------------- |
+| `pnpm test`                | Run all configured projects.                        |
+| `pnpm run test:e2e`        | Run the DemoQA browser suite.                       |
+| `pnpm run test:e2e:headed` | Run the DemoQA suite with the browser visible.      |
+| `pnpm run test:api`        | Run the JSONPlaceholder API suite.                  |
+| `pnpm run test:mocking`    | Run the local mocked UI suite.                      |
+| `pnpm run test:framework`  | Run the framework's own tests.                      |
+| `pnpm run typecheck`       | Check TypeScript without emitting build output.     |
+| `pnpm run format:check`    | Check formatting without changing files.            |
+| `pnpm run format`          | Apply the repository's Prettier configuration.      |
+| `pnpm run report`          | Open the existing Playwright HTML report.           |
+| `pnpm run demo:start`      | Start the demo on port 4173 for manual exploration. |
 
 ### Run a single spec
 
@@ -128,7 +125,7 @@ Then edit its values.
 
 GitHub Actions can supply these variables directly through workflow or job `env` settings. No `.env` file is required in CI.
 
-The mocking project's local address is defined separately in [`playwright.config.ts`](playwright.config.ts).
+The mocking project takes its base URL from the [`demoServer` fixture](src/fixtures/demo.fixture.ts). Setting `PORT` changes the port used by `demo:start`.
 
 ## Local mocking demo
 
@@ -173,13 +170,13 @@ Workers apply their skill's worker instructions without delegating again. Browse
 
 Type these commands directly in Claude Code:
 
-| Skill                                                     | Purpose                                                                                               |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`/plan-tests`](.claude/skills/plan-tests/SKILL.md)       | Assess existing coverage and propose scenarios from requirements or a saved plan.                     |
-| [`/add-ui-test`](.claude/skills/add-ui-test/SKILL.md)     | Collect evidence and delegate an `e2e` or `mocking` scenario to `test-writer`.                        |
-| [`/add-api-test`](.claude/skills/add-api-test/SKILL.md)   | Collect API requirements and evidence, then delegate implementation to `test-writer`.                 |
-| [`/review-tests`](.claude/skills/review-tests/SKILL.md)   | Request a separate, read-only review through `test-reviewer`.                                         |
-| [`/diagnose-test`](.claude/skills/diagnose-test/SKILL.md) | Investigate an `e2e` or `api` failure using available evidence and targeted reproduction when needed. |
+| Skill                                                     | Purpose                                                                                                           |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [`/plan-tests`](.claude/skills/plan-tests/SKILL.md)       | Assess existing coverage and propose scenarios from requirements or a saved plan.                                 |
+| [`/add-ui-test`](.claude/skills/add-ui-test/SKILL.md)     | Collect evidence and delegate an `e2e` or `mocking` scenario to `test-writer`.                                    |
+| [`/add-api-test`](.claude/skills/add-api-test/SKILL.md)   | Collect API requirements and evidence, then delegate implementation to `test-writer`.                             |
+| [`/review-tests`](.claude/skills/review-tests/SKILL.md)   | Request a separate, read-only review through `test-reviewer`.                                                     |
+| [`/diagnose-test`](.claude/skills/diagnose-test/SKILL.md) | Investigate an `e2e`, `api`, or `mocking` failure using available evidence and targeted reproduction when needed. |
 
 Planning does not authorize implementation. Review is a separate, explicitly requested operation.
 

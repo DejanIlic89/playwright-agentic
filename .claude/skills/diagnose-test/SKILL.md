@@ -15,12 +15,13 @@ $ARGUMENTS
 
 1. Read CLAUDE.md.
 2. Check the current branch and git status.
-3. Identify the failing test, its project (e2e or api), the reported
-   error, and any artifact paths provided.
+3. Identify the failing test, its project (e2e, api, mocking, or
+   framework), the reported error, and any artifact paths provided.
 4. If the test or project cannot be determined from the input, ask
    instead of guessing.
 5. Read the failing spec and the relevant fixtures, page objects,
-   API clients, schemas, and playwright.config.ts.
+   API clients, schemas, and playwright.config.ts. For mocking tests,
+   also read the demo sources in `demo/`.
 
 ## Existing evidence
 

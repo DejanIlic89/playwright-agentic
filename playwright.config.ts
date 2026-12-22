@@ -39,7 +39,6 @@ export default defineConfig({
       testDir: './tests/mocking',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'http://127.0.0.1:4173',
       },
     },
     {
@@ -48,11 +47,4 @@ export default defineConfig({
       testDir: './tests/framework',
     },
   ],
-
-  webServer: {
-    command: 'pnpm run demo:start',
-    url: 'http://127.0.0.1:4173',
-    // Always start this checkout's demo server instead of reusing another one.
-    reuseExistingServer: false,
-  },
 });

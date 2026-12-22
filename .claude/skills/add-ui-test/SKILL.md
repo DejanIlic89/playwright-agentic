@@ -62,8 +62,8 @@ For mocking tests:
 1. Code-derived evidence comes from:
    - the demo app sources in `demo/` (markup, accessible names, roles,
      the request URL, and how the page reacts to responses),
-   - the mocking project in `playwright.config.ts` (base URL and
-     webServer), and
+   - the mocking project in `playwright.config.ts` and the demo server
+     fixture in `src/fixtures/demo.fixture.ts`, and
    - the neighbouring specs in `tests/mocking/` (route interception and
      controlled-response patterns).
 2. The test-writer reads these files directly. Pass their paths; do
@@ -93,13 +93,13 @@ For mocking tests:
 
 ### Demo server lifecycle
 
-Start a manual demo server only when runtime exploration needs it. The
-mocking project's webServer uses `reuseExistingServer: false`, so a
-server left on port 4173 makes the test-writer's validation fail.
+Start a manual demo server only when runtime exploration needs it.
+Tests start their own servers on free ports, so a manual server does not
+affect them, but it must not be left running.
 
 1. Before starting, check whether port 4173 is in use. If a
-   pre-existing server owns it, do not stop it. Report it to the user,
-   because the mocking project cannot start while the port is taken.
+   pre-existing server owns it, do not stop it. Start yours on another
+   port by setting `PORT`, and use that port in the steps below.
 2. Start the server in the background with `node demo/server.mjs`
    (the command behind `pnpm run demo:start`), so the tracked process is
    the Node server itself. On Windows, stopping a pnpm wrapper can
@@ -186,7 +186,7 @@ server left on port 4173 makes the test-writer's validation fail.
 1. For e2e tests, base locators on the browser evidence supplied by
    the parent.
 2. For mocking tests, derive code-based evidence directly from the
-   demo sources, `playwright.config.ts`, and the neighbouring specs, and
+   demo sources, the demo fixture, and the neighbouring specs, and
    use any runtime observations the parent supplied. Request runtime
    observations only when the code is insufficient.
 3. Separate observed behavior from the user's expected behavior, and
@@ -206,7 +206,8 @@ server left on port 4173 makes the test-writer's validation fail.
 2. For `tests/e2e/`: reuse or extend page objects and the custom UI
    fixture, and use getters for locators. Navigate with paths relative to
    the base URL, without a leading slash.
-3. For `tests/mocking/`: follow the existing standalone demo specs.
+3. For `tests/mocking/`: follow the existing standalone demo specs, and
+   import `test` and `expect` from `src/fixtures/demo.fixture`.
    Built-in fixtures (for example, `page`) and inline locators are
    allowed, as CLAUDE.md permits. Do not add page objects, custom
    fixtures, or getter extraction unless the scenario needs them.
