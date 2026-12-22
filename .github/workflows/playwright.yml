@@ -6,20 +6,44 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      projects:
+        description: Comma-separated projects (empty for all)
+        type: string
+        default: ''
+      shards:
+        description: Shards per project (1-8)
+        type: string
+        default: '1'
+      workers:
+        description: Workers per shard (1-16)
+        type: string
+        default: '1'
+      retries:
+        description: Retries for a failed test (0-5)
+        type: string
+        default: '2'
 
 permissions:
   contents: read
 
-jobs:
-  tests:
-    name: ${{ matrix.project }} tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+# A new push to a pull request cancels its older run. Other runs are kept.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [api, e2e, hybrid, mocking, framework]
+env:
+  # The inputs exist only for manual runs.
+  PROJECTS: ${{ inputs.projects }}
+  SHARDS: ${{ inputs.shards || '1' }}
+  WORKERS: ${{ inputs.workers || '1' }}
+  RETRIES: ${{ inputs.retries || '2' }}
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -44,20 +68,179 @@ jobs:
       - name: Check TypeScript types
         run: pnpm run typecheck
 
+  plan:
+    name: plan
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Plan shards
+        id: plan
+        run: node scripts/ci/plan.ts plan
+
+      - name: Upload plan
+        uses: actions/upload-artifact@v6
+        with:
+          name: plan-attempt-${{ github.run_attempt }}
+          path: plan/plan.json
+          retention-days: 7
+          if-no-files-found: error
+
+  test:
+    name: ${{ matrix.project }} tests (${{ matrix.shard }}/${{ matrix.total }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+
+    env:
+      SHARD_ID: ${{ matrix.project }}-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+
+    steps:
+      # First, so that an attempt that fails later is still known to have run.
+      - name: Record shard start
+        run: echo "$SHARD_ID" > "$RUNNER_TEMP/started.txt"
+
+      - name: Upload start marker
+        uses: actions/upload-artifact@v6
+        with:
+          name: started-${{ env.SHARD_ID }}
+          path: ${{ runner.temp }}/started.txt
+          retention-days: 7
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install Chromium
-        if: contains(fromJSON('["e2e", "hybrid", "mocking"]'), matrix.project)
+        if: matrix.browser
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run tests
-        run: pnpm exec playwright test --project=${{ matrix.project }}
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ github.workspace }}/shard-results/blob.zip
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/shard-results/results.json
+        run: >
+          pnpm exec playwright test
+          --project=${{ matrix.project }}
+          --shard=${{ matrix.shard }}/${{ matrix.total }}
+          --workers="$WORKERS"
+          --retries="$RETRIES"
+          --reporter=list,blob,json
+          --output=shard-results/test-results
 
-      - name: Upload test artifacts
+      - name: Upload shard results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-results-${{ matrix.project }}-attempt-${{ github.run_attempt }}
-          path: |
-            playwright-report/
-            test-results/
+          name: results-${{ env.SHARD_ID }}
+          path: shard-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  report:
+    name: report
+    needs: [quality, plan, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To list the jobs of this run.
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download plan and shard results
+        if: needs.plan.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '{plan,started,results}-*'
+          path: artifacts
+
+      # A job that stopped before uploading anything is only visible here.
+      - name: List the jobs of all attempts
+        if: needs.plan.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api --paginate
+          "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100"
+          --jq '.jobs[] | {name, run_attempt, conclusion} | @json'
+          > jobs.jsonl
+
+      - name: Verify and merge results
+        id: report
+        if: needs.plan.result == 'success'
+        run: node scripts/ci/report.ts artifacts merged-report jobs.jsonl
+
+      # Before the gate, so that a failing run still has its report.
+      - name: Upload merged report
+        if: ${{ !cancelled() && steps.report.outputs.status }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-${{ steps.report.outputs.status }}-attempt-${{ github.run_attempt }}
+          path: |
+            merged-report/html/
+            merged-report/results.json
+            merged-report/summary.md
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Quality gate
+        if: ${{ !cancelled() }}
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+          REPORT_PASSED: ${{ steps.report.outputs.passed }}
+        run: |
+          echo "test jobs: $TEST_RESULT, verified report passed: ${REPORT_PASSED:-no report}"
+          test "$TEST_RESULT" = success && test "$REPORT_PASSED" = true

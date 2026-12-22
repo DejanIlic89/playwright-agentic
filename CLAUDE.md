@@ -21,6 +21,9 @@ Use pnpm for package management.
   project.
 - tests/framework/: tests of the framework itself, run by the framework
   project without a browser or external application.
+- scripts/ci/: shard planning and report verification for GitHub Actions
+  (see scripts/ci/README.md); run by Node directly, so relative imports
+  end in .ts.
 - demo/: local demo app (Post viewer and Books app with a REST API;
   contract in demo/README.md). Tests get their own server on a free port from
   the demoServer fixture; pnpm run demo:start serves port 4173 for manual
