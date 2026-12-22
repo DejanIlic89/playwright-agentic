@@ -94,7 +94,8 @@ relay the result.
    parent as the implementation task.
 3. Confirm the branch is not main. If it is, stop and report it.
 4. Preserve unrelated changes.
-5. Inspect existing API tests, clients, the custom API fixture, and schemas.
+5. Inspect existing API tests, clients, the custom fixtures, and schemas.
+   For Books scenarios, the contract is in `demo/README.md`.
 6. Check for existing coverage to avoid duplicate tests.
 
 ### Requirements
@@ -117,13 +118,17 @@ relay the result.
 ### Implementation
 
 1. Follow the existing project conventions.
-2. Reuse or extend API clients and the custom API fixture. Client paths
-   are relative to the base URL, without a leading slash.
+2. Reuse or extend API clients and the custom fixtures (`api.fixture.ts`
+   for JSONPlaceholder, `books.fixture.ts` for Books). Client paths are
+   relative to the base URL, without a leading slash.
 3. Reuse or extend Zod schemas for response validation where applicable.
 4. Keep business assertions in tests, not in clients.
 5. Add one scenario per spec file and parameterize equivalent cases.
 6. Keep tests independent. JSONPlaceholder simulates writes, so do not
    assume created, updated, or deleted data persists between requests.
+   Books data does persist: create it through `booksWorkflow`, including in
+   negative tests (`createBook`, `createBookFromBody`), use unique titles,
+   and do not assert total counts.
 7. Keep changes limited to the requested scenario.
 
 ### Validation

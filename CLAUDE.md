@@ -8,6 +8,8 @@ Use pnpm for package management.
 - UI: https://demoqa.com
 - API: https://jsonplaceholder.typicode.com
 - JSONPlaceholder simulates writes; created data does not persist.
+- Books app: the local demo app by default, or an external app selected by
+  BOOKS_UI_BASE_URL and BOOKS_API_BASE_URL (set both or neither).
 
 ## Structure
 
@@ -23,7 +25,10 @@ Use pnpm for package management.
   use. The framework starts it as a process and does not import it.
 - src/core/config/: validated environment configuration (env.ts, base
   URLs) and base URL normalization (base-url.ts).
+- src/core/cleanup/: CleanupRegistry for data created by a test.
 - src/api/clients/: API clients.
+- src/api/workflows/: multi-step API actions, such as creating a book and
+  registering its deletion.
 - src/api/schemas/: Zod response schemas.
 - src/ui/pages/: page objects.
 - src/ui/models/: UI data types.
@@ -47,6 +52,9 @@ Use pnpm for package management.
 - Reuse existing page objects, API clients, and schemas.
 - Define page object locators with getters.
 - Keep business assertions in tests.
+- Books tests use src/fixtures/books.fixture.ts and create books through
+  booksWorkflow, so that each one is deleted. Cleanup deletes only what its
+  own test created. Use unique titles and do not assert total counts.
 - Use only Chromium for UI tests.
 - Keep the Playwright project names: e2e, api, mocking, and
   framework.
